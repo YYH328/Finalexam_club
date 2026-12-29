@@ -6,12 +6,19 @@ import config
 
 load_dotenv()
 
-SYSTEM_PROMPT = (
-    "你是社團報名助理。請根據使用者的輸入判斷要報名的社團與人數。"
-    f"可用社團：{', '.join(config.CLUBS)}。"
-    "只回覆一行，格式嚴格為：社團|人數（例如：吉他社|2）。"
-    "若無法判斷社團，社團請填 未知；若無法判斷人數，人數請填 0。"
-)
+
+def build_system_prompt(clubs: list[str] | None = None) -> str:
+    valid_clubs = clubs if clubs is not None else config.CLUBS
+    return (
+        "你是社團報名助理。請根據使用者的輸入判斷要報名的社團與人數。"
+        f"可用社團：{', '.join(valid_clubs)}。"
+        "只回覆一行，格式嚴格為：社團|人數（例如：吉他社|2）。"
+        "沒有寫人數時，人數為 1。"
+        "若無法判斷社團，社團請填 未知；若無法判斷人數，人數請填 0。"
+    )
+
+
+SYSTEM_PROMPT = build_system_prompt()
 
 
 def parse_ai_reply(reply: str, clubs: list[str] | None = None) -> tuple[Optional[str], Optional[int]]:
@@ -38,11 +45,12 @@ def call_groq_ai(text: str, clubs: list[str] | None = None) -> tuple[Optional[st
         raise RuntimeError("Missing GROQ_API_KEY")
 
     client = Groq(api_key=api_key)
+    prompt = build_system_prompt(clubs)
     completion = client.chat.completions.create(
         model=config.GROQ_MODEL,
         temperature=0,
         messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": text},
         ],
     )
