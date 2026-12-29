@@ -1,0 +1,41 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>社團 AI 報名系統（靜態展示）</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #f3f4f6; margin: 0; padding: 2rem; }
+    .card { max-width: 680px; margin: 0 auto; background: #181b24; border: 1px solid #2d3343; border-radius: 12px; padding: 1.5rem; }
+    select, input, button { width: 100%; padding: 0.7rem; margin-top: 0.5rem; border-radius: 8px; border: 1px solid #3a4257; background: #10131a; color: #fff; box-sizing: border-box; }
+    button { background: #3b82f6; border: none; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+    .reply { margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #111827; border-left: 4px solid #3b82f6; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>社團 AI 報名系統（Demo）</h1>
+    <p>此頁面為 GitHub Pages 靜態展示版，不包含任何後端或 API Key。</p>
+    <label>選擇社團
+      <select id="club">
+        <option value="籃球社">籃球社</option>
+        <option value="資訊社">資訊社</option>
+        <option value="攝影社">攝影社</option>
+      </select>
+    </label>
+    <label>姓名與報名備註
+      <input id="note" placeholder="例：想參加迎新與週三練球" />
+    </label>
+    <button id="submitBtn" type="button">送出報名（模擬 AI 回覆）</button>
+    <div id="reply" class="reply">尚未送出報名。</div>
+  </div>
+  <script>
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const club = document.getElementById("club").value;
+      const note = document.getElementById("note").value.trim() || "無備註";
+      document.getElementById("reply").textContent =
+        `[DEMO AI] 已收到「${club}」報名需求：${note}\n狀態：已登記（靜態展示模式）`;
+    });
+  </script>
+</body>
+</html>
