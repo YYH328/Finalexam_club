@@ -47,7 +47,7 @@ def register_activity(
         return f"{club}只剩 {remaining} 個名額。"
 
     reg_id = db.insert_registration(clean_name, club, people_count, db_path)
-    return f"已報名{club}，共 {people_count} 人，報名編號 {reg_id}。"
+    return f"已報名{club}，共 {people_count} 人，報名編號 {reg_id}。活動前一天會寄提醒信。"
 
 
 def get_quota_rows(db_path: str = config.DB_PATH) -> list[list]:
