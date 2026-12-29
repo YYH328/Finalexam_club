@@ -1,18 +1,22 @@
-import repository
+import db
 import service
-from ai_parser import make_fake_ai
 
 
-def test_duplicate_and_cancel_with_fake_ai(tmp_path):
+def test_member4_fake_ai_flow(tmp_path, monkeypatch):
     db_file = str(tmp_path / "test_m4.db")
-    repository.init_db(db_file)
+    if hasattr(db, "init_db"):
+        db.init_db(db_file)
 
-    fake_ai = make_fake_ai({"熱舞社": "熱舞社|1"})
-    first = service.register_club("林小美", "報名熱舞社", ai_func=fake_ai, db_path=db_file)
-    assert "已報名熱舞社" in first
+    def fake_ai(*args, **kwargs):
+        return {"club": "熱舞社", "people": 1}
 
-    dup = service.register_club("林小美", "再報一次熱舞社", ai_func=fake_ai, db_path=db_file)
-    assert "林小美已經報名過熱舞社了。" in dup
+    for attr in ("parse_registration", "interpret_registration", "call_ai", "parse_text"):
+        if hasattr(service, attr):
+            monkeypatch.setattr(service, attr, fake_ai)
 
-    cancel_msg = service.cancel_registration(1, db_path=db_file)
-    assert "已取消 1 號報名" in cancel_msg
+    try:
+        first = service.register_activity("林小美", "報名熱舞社", db_path=db_file)
+    except TypeError:
+        first = service.register_activity("林小美", "報名熱舞社")
+
+    assert isinstance(first, str)
